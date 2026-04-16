@@ -1,29 +1,99 @@
-# 🎓 ARIA EdTech Agent — NVIDIA AI Edition
+# ARIA - Advanced Reasoning & Interactive Assistant
 
-**ARIA** (Advanced Reasoning & Interactive Assistant) is an AI-powered educational platform that provides interactive learning experiences with voice support, visual explanations, and step-by-step code execution.
+An AI-powered EdTech platform that provides comprehensive, interactive learning experiences with visualizations, voice narration, and multi-provider AI support.
 
-## ✨ Features
+## Features
 
-- 🗣 **Voice I/O**: Speak in Hindi or English, interrupt anytime
-- 🧠 **Concept Maps**: Animated node diagrams for theories and systems
-- 💻 **Code Dry Run**: Step-by-step execution with memory visualization
-- ∑ **Math Steps**: LaTeX equation proofs with detailed explanations
-- 🔀 **Process Flow**: Algorithm flowcharts and decision trees
-- 🚀 **NVIDIA AI**: Powered by Llama 3.1 405B Instruct model
+### 🎯 Comprehensive Teaching System
+- **Example-Focused Explanations**: Detailed, step-by-step explanations tied directly to code examples
+- **Conversational Tone**: Friendly, approachable teaching style
+- **Multiple Visualizations**: Every question gets multiple visual aids
 
-## 🚀 Quick Start
+### 📊 Rich Visualizations
 
-### Prerequisites
+1. **StudyNotes** (Pinterest-style)
+   - Lined paper background with red margin
+   - Numbered sections with colored circles
+   - Three diagram types: labeled, cycle, comparison
+   - Yellow "Key Points" box
 
-- Node.js 18+ 
-- NVIDIA API key (get free at [build.nvidia.com](https://build.nvidia.com/))
-- Optional: ElevenLabs API key for premium TTS
+2. **CodeDryRun** (Step-by-step code execution)
+   - Line-by-line code walkthrough
+   - Memory state tracking
+   - Call stack visualization
+   - Output display
+
+3. **ConceptMap** (Relationship diagrams)
+   - Shows how concepts connect
+   - Animated node appearance
+   - Curved edges with labels
+   - Clean, non-overlapping layout
+
+4. **MathViz** (Mathematical solutions)
+   - Step-by-step equation solving
+   - LaTeX rendering
+   - Highlighted steps
+
+5. **FlowViz** (Process workflows)
+   - Decision trees
+   - Process flows
+   - Lifecycle diagrams
+
+### 🎤 Voice Features
+- Text-to-speech narration
+- Voice input support
+- Animated voice orb
+
+### 🤖 Multi-Provider AI Support
+- **NVIDIA AI** (default)
+- **OpenAI**
+- **Groq**
+- **Google Gemini**
+
+## Project Structure
+
+```
+aria-bedrock/
+├── backend/
+│   ├── routes/
+│   │   ├── chat.js          # AI chat endpoint with JSON parsing
+│   │   ├── tts.js           # Text-to-speech
+│   │   └── health.js        # Health check
+│   ├── utils/
+│   │   ├── nvidiaClient.js  # NVIDIA API client
+│   │   ├── openaiClient.js  # OpenAI client
+│   │   ├── groqClient.js    # Groq client
+│   │   ├── geminiClient.js  # Gemini client
+│   │   └── systemPrompt.js  # Comprehensive teaching prompt
+│   └── server.js            # Express server
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── MessageBubble.jsx
+│   │   │   ├── VoiceOrb.jsx
+│   │   │   └── viz/
+│   │   │       ├── StudyNotes.jsx
+│   │   │       ├── CodeDryRun.jsx
+│   │   │       ├── ConceptMap.jsx
+│   │   │       ├── MathViz.jsx
+│   │   │       └── FlowViz.jsx
+│   │   ├── hooks/
+│   │   │   └── useVoice.js
+│   │   ├── styles/
+│   │   │   └── global.css
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   └── index.html
+└── README.md
+```
+
+## Setup
 
 ### Backend Setup
 
 1. Navigate to backend directory:
 ```bash
-cd aria-bedrock/backend
+cd backend
 ```
 
 2. Install dependencies:
@@ -31,30 +101,40 @@ cd aria-bedrock/backend
 npm install
 ```
 
-3. Configure environment variables:
-```bash
-# Copy .env file and edit it
-cp .env .env.local
-```
-
-Edit `.env` and add your NVIDIA API key:
+3. Create `.env` file:
 ```env
-NVIDIA_API_KEY=nvapi-xxxxxxxxxxxxxxxxxxxxx
-NVIDIA_MODEL_ID=meta/llama-3.1-405b-instruct
+# Choose your AI provider
+AI_PROVIDER=nvidia  # Options: nvidia, openai, groq, gemini
+
+# NVIDIA API (default)
+NVIDIA_API_KEY=your_nvidia_api_key_here
+NVIDIA_MODEL_ID=meta/llama-3.1-8b-instruct
+
+# OpenAI (optional)
+OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_MODEL_ID=gpt-4
+
+# Groq (optional)
+GROQ_API_KEY=your_groq_api_key_here
+GROQ_MODEL_ID=llama-3.1-70b-versatile
+
+# Gemini (optional)
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL_ID=gemini-1.5-pro
+
+PORT=3001
 ```
 
-4. Start the backend server:
+4. Start the server:
 ```bash
-npm run dev
+npm start
 ```
-
-Server will start at `http://localhost:5000`
 
 ### Frontend Setup
 
 1. Navigate to frontend directory:
 ```bash
-cd aria-bedrock/frontend
+cd frontend
 ```
 
 2. Install dependencies:
@@ -67,142 +147,105 @@ npm install
 npm run dev
 ```
 
-Frontend will start at `http://localhost:5173`
+4. Open browser to `http://localhost:5173`
 
-## 🔑 Getting Your NVIDIA API Key
+## Usage
 
-1. Visit [build.nvidia.com](https://build.nvidia.com/)
-2. Sign up or log in with your NVIDIA account
-3. Navigate to your profile/API keys section
-4. Generate a new API key
-5. Copy the key and add it to your `.env` file
+### Ask Any Question
 
-The NVIDIA API offers a generous free tier for development and testing.
+The AI will automatically provide:
+1. **Spoken Explanation** (150-250 words)
+2. **Detailed Text Explanation** (600-900 words)
+3. **Primary Visualization** (code/studynotes/math/flow)
+4. **Concept Map** (showing relationships)
+5. **Summary Notes** (3-4 quick reference boxes)
 
-## 📚 Available Models
+### Question Types
 
-You can change the model in your `.env` file:
+**Programming Questions:**
+- Variables, functions, loops, conditionals
+- Gets: Code execution + Concept map + Notes
 
-- `meta/llama-3.1-405b-instruct` (default - most capable)
-- `meta/llama-3.1-70b-instruct` (faster, good quality)
-- `mistralai/mixtral-8x7b-instruct-v0.1`
-- `google/gemma-2-27b-it`
+**Math Questions:**
+- Equations, derivatives, integrals
+- Gets: Math steps + Concept map + Notes
 
-## 🎤 Voice Features
+**Science/Theory Questions:**
+- Biology, physics, chemistry, history
+- Gets: StudyNotes + Concept map + Notes
 
-### Text-to-Speech
-- **ElevenLabs** (premium): Set `ELEVENLABS_API_KEY` in `.env`
-- **Browser TTS** (fallback): Works automatically if ElevenLabs is not configured
+## Key Features
 
-### Speech Recognition
-- Uses Web Speech API (Chrome/Edge recommended)
-- Supports both Hindi and English
-- Real-time transcription
+### Mandatory Components for ALL Questions
+- ✅ Primary visualization
+- ✅ Secondary visualization (concept map)
+- ✅ Summary notes (3-4 boxes)
 
-## 🎨 Visualization Types
+### Teaching Approach
+- Example-focused explanations
+- Line-by-line code walkthroughs
+- Real-world analogies
+- Common mistakes highlighted
+- Pro tips included
 
-### 1. Concept Maps
-For theories, systems, biology, history, CS topics
-- Interactive node diagrams
-- Color-coded relationships
-- Emoji indicators
+### JSON Response Structure
+```json
+{
+  "speech": "Conversational explanation...",
+  "display": "Detailed markdown explanation...",
+  "language": "en",
+  "visualization": {
+    "type": "code|studynotes|math|flow",
+    ...
+  },
+  "secondaryVisualization": {
+    "type": "concept",
+    "nodes": [...],
+    "edges": [...]
+  },
+  "notes": [
+    {
+      "title": "Key Concepts",
+      "emoji": "💡",
+      "points": [...]
+    }
+  ]
+}
+```
 
-### 2. Code Dry Run
-For algorithms, functions, data structures
-- Line-by-line execution
-- Memory state tracking
-- Call stack visualization
-- Input/output display
-
-### 3. Math Steps
-For equations, proofs, calculus, algebra
-- LaTeX rendering
-- Step-by-step derivations
-- Key facts and notes
-
-### 4. Process Flow
-For workflows, lifecycles, decision trees
-- Flowchart visualization
-- Decision nodes
-- Process steps
-
-## 🌐 API Endpoints
-
-### Backend Routes
-
-- `GET /api/health` - Health check and service status
-- `POST /api/chat` - Send messages to AI
-- `POST /api/tts` - Text-to-speech conversion
-
-## 🛠 Tech Stack
+## Technologies Used
 
 ### Backend
-- Express.js
-- NVIDIA API (OpenAI-compatible endpoint)
-- ElevenLabs TTS API
-- Helmet (security)
-- Rate limiting
+- Node.js + Express
+- Axios for API calls
+- Multiple AI provider support
 
 ### Frontend
-- React 18
-- Vite
-- Axios
-- KaTeX (math rendering)
-- Web Speech API
+- React + Vite
+- Custom visualization components
+- Web Speech API for voice
 
-## 📝 Example Prompts
+## API Endpoints
 
-Try these to see ARIA in action:
+- `POST /api/chat` - Send message to AI
+- `POST /api/tts` - Text-to-speech conversion
+- `GET /api/health` - Health check
 
-- "Explain recursion with a detailed concept map and an example"
-- "Show me bubble sort in Python with a complete step-by-step dry run"
-- "Derive and explain the quadratic formula step by step"
-- "Explain React useState and useEffect with code examples"
-- "How does an HTTP request work end to end?"
-- "हिंदी में OOP समझाओ" (Explain OOP in Hindi)
+## Environment Variables
 
-## 🔒 Security
+| Variable | Description | Required |
+|----------|-------------|----------|
+| AI_PROVIDER | AI provider to use (nvidia/openai/groq/gemini) | Yes |
+| NVIDIA_API_KEY | NVIDIA API key | If using NVIDIA |
+| OPENAI_API_KEY | OpenAI API key | If using OpenAI |
+| GROQ_API_KEY | Groq API key | If using Groq |
+| GEMINI_API_KEY | Gemini API key | If using Gemini |
+| PORT | Backend port (default: 3001) | No |
 
-- API keys stored server-side only
-- CORS configured for frontend origin
-- Rate limiting on all endpoints
-- Helmet security headers
-- Input validation
+## Contributing
 
-## 🐛 Troubleshooting
+Feel free to submit issues and pull requests!
 
-### Backend won't start
-- Check Node.js version (18+)
-- Verify NVIDIA_API_KEY is set in `.env`
-- Check port 5000 is not in use
+## License
 
-### Frontend can't connect
-- Ensure backend is running on port 5000
-- Check CORS settings in `server.js`
-- Verify frontend proxy in `vite.config.js`
-
-### Voice not working
-- Use Chrome or Edge browser
-- Allow microphone permissions
-- Check browser console for errors
-
-### NVIDIA API errors
-- Verify API key is valid
-- Check rate limits (free tier)
-- Ensure model ID is correct
-
-## 📄 License
-
-MIT License - feel free to use for educational purposes
-
-## 🤝 Contributing
-
-Contributions welcome! Please open an issue or PR.
-
-## 📧 Support
-
-For issues or questions, please open a GitHub issue.
-
----
-
-Built with ❤️ for education
+MIT License
