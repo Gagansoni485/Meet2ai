@@ -150,7 +150,7 @@ export function useVoice() {
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      alert("Voice recognition requires Chrome or Edge browser (desktop).");
+      alert("Voice recognition is not supported in this browser. Please use Chrome, Edge, or Safari.");
       return;
     }
 
@@ -161,26 +161,54 @@ export function useVoice() {
     recognition.continuous       = false;
     recognition.interimResults   = true;
     recognition.lang             = "en-IN"; // handles both Hindi & English
+    recognition.maxAlternatives  = 1;
 
-    recognition.onstart  = () => setListening(true);
+    recognition.onstart  = () => {
+      console.log("[Voice] Recognition started");
+      setListening(true);
+    };
 
     recognition.onresult = (e) => {
       const transcript = Array.from(e.results)
         .map((r) => r[0].transcript)
         .join("");
       const isFinal = e.results[e.results.length - 1].isFinal;
+      console.log("[Voice] Transcript:", transcript, "Final:", isFinal);
       if (onTranscript.current) onTranscript.current(transcript, isFinal);
     };
 
-    recognition.onend   = () => { setListening(false); recogRef.current = null; };
+    recognition.onend   = () => { 
+      console.log("[Voice] Recognition ended");
+      setListening(false); 
+      recogRef.current = null; 
+    };
+    
     recognition.onerror = (e) => {
-      console.warn("[Speech recognition error]", e.error);
+      console.error("[Voice] Recognition error:", e.error);
+      
+      // Handle specific errors
+      if (e.error === 'not-allowed' || e.error === 'permission-denied') {
+        alert("Microphone permission denied. Please allow microphone access in your browser settings.");
+      } else if (e.error === 'no-speech') {
+        console.log("[Voice] No speech detected");
+      } else if (e.error === 'network') {
+        alert("Network error. Please check your internet connection.");
+      }
+      
       setListening(false);
       recogRef.current = null;
     };
 
     recogRef.current = recognition;
-    recognition.start();
+    
+    try {
+      recognition.start();
+      console.log("[Voice] Starting recognition...");
+    } catch (err) {
+      console.error("[Voice] Failed to start:", err);
+      alert("Failed to start voice recognition. Please try again.");
+      setListening(false);
+    }
   }, [stopAll]);
 
   const stopListening = useCallback(() => {

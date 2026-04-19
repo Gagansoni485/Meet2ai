@@ -49,13 +49,11 @@ router.post("/", async (req, res) => {
     headers: {
       "xi-api-key": apiKey,
       "Content-Type": "application/json",
-      "Content-Length": Buffer.byteLength(body),
       Accept: "audio/mpeg",
     },
   };
 
   res.setHeader("Content-Type", "audio/mpeg");
-  res.setHeader("Transfer-Encoding", "chunked");
   res.setHeader("Cache-Control", "no-cache");
 
   const proxyReq = https.request(options, (proxyRes) => {

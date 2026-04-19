@@ -1,5 +1,5 @@
 // components/MessageBubble.jsx
-import React from "react";
+import React, { useState } from "react";
 import ConceptMap from "./viz/ConceptMap";
 import CodeDryRun from "./viz/CodeDryRun";
 import MathViz    from "./viz/MathViz";
@@ -94,7 +94,6 @@ function SummaryNotes({ notes }) {
       border: "1px solid rgba(139,92,246,0.3)",
       borderRadius: 12,
       padding: "16px 20px",
-      marginTop: 14,
       animation: "fadeIn 0.4s ease",
     }}>
       {/* Header */}
@@ -187,10 +186,84 @@ function SummaryNotes({ notes }) {
   );
 }
 
+// ── Collapsible Section Button ────────────────────────────────────
+function SectionButton({ icon, label, isOpen, onClick, color = "#3b82f6" }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "100%",
+        padding: "12px 18px",
+        background: isOpen 
+          ? `linear-gradient(135deg, ${color}20, ${color}10)`
+          : "var(--bg-3)",
+        border: `1px solid ${isOpen ? color + "60" : "var(--border-dim)"}`,
+        borderRadius: 10,
+        cursor: "pointer",
+        transition: "all 0.3s ease",
+        fontFamily: "var(--f-display)",
+        fontSize: 14,
+        fontWeight: 600,
+        color: isOpen ? color : "var(--t2)",
+        marginTop: 12,
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = `linear-gradient(135deg, ${color}20, ${color}10)`;
+        e.currentTarget.style.borderColor = color + "60";
+        e.currentTarget.style.transform = "translateX(4px)";
+      }}
+      onMouseLeave={(e) => {
+        if (!isOpen) {
+          e.currentTarget.style.background = "var(--bg-3)";
+          e.currentTarget.style.borderColor = "var(--border-dim)";
+        }
+        e.currentTarget.style.transform = "translateX(0)";
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <span style={{ fontSize: 18 }}>{icon}</span>
+        <span>{label}</span>
+      </div>
+      <span style={{
+        fontSize: 12,
+        transition: "transform 0.3s ease",
+        transform: isOpen ? "rotate(90deg)" : "rotate(0deg)",
+      }}>
+        ▶
+      </span>
+    </button>
+  );
+}
+
 // ── Main bubble ──────────────────────────────────────────────────
-export default function MessageBubble({ msg }) {
+export default function MessageBubble({ msg, voice }) {
   const isUser  = msg.role === "user";
   const isHindi = msg.language === "hi";
+
+  // State for collapsible sections
+  const [showDryRun, setShowDryRun] = useState(false);
+  const [showExamples, setShowExamples] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
+  const [showConceptMap, setShowConceptMap] = useState(false);
+
+  // Stop voice when any section is closed
+  const handleSectionToggle = (currentState, setter) => {
+    if (currentState && voice) {
+      voice.stopAll(); // Stop voice when closing a section
+    }
+    setter(!currentState);
+  };
+
+  // Determine what sections to show based on visualization type
+  const hasCodeViz = msg.visualization?.type === "code";
+  const hasMathViz = msg.visualization?.type === "math";
+  const hasFlowViz = msg.visualization?.type === "flow";
+  const hasStudyNotes = msg.visualization?.type === "studynotes";
+  const hasConceptMap = msg.secondaryVisualization?.type === "concept";
+  const hasNotes = msg.notes && msg.notes.length > 0;
 
   return (
     <div style={{
@@ -214,7 +287,7 @@ export default function MessageBubble({ msg }) {
       )}
 
       <div style={{ maxWidth: "80%", minWidth: 60 }}>
-        {/* Bubble */}
+        {/* Main Explanation Bubble */}
         <div style={{
           background: isUser
             ? "linear-gradient(135deg, #152856, #1e3a8a)"
@@ -232,23 +305,309 @@ export default function MessageBubble({ msg }) {
           }
         </div>
 
-        {/* Primary Visualization (below bubble for AI messages) */}
-        {!isUser && <Visualization data={msg.visualization} />}
-
-        {/* Secondary Visualization (concept map for theoretical questions) */}
-        {!isUser && msg.secondaryVisualization && (
-          <div style={{ marginTop: 16 }}>
-            <Visualization data={msg.secondaryVisualization} />
+        {/* Call-to-action hint for interactive sections */}
+        {!isUser && (hasCodeViz || hasMathViz || hasFlowViz || hasStudyNotes || hasConceptMap || hasNotes) && (
+          <div style={{
+            marginTop: 12,
+            padding: "10px 14px",
+            background: "rgba(59,130,246,0.08)",
+            border: "1px solid rgba(59,130,246,0.2)",
+            borderRadius: 10,
+            fontSize: 12,
+            color: "var(--t2)",
+            fontFamily: "var(--f-body)",
+            animation: "fadeIn 0.4s ease 0.3s both",
+          }}>
+            💡 <span style={{ color: "var(--blue-l)", fontWeight: 600 }}>Click the buttons below</span> to explore detailed examples, step-by-step execution, and visual diagrams.
           </div>
         )}
 
-        {/* Summary Notes (below visualizations for AI messages) */}
-        {!isUser && <SummaryNotes notes={msg.notes} />}
+        {/* Interactive Sections for AI messages */}
+        {!isUser && (
+          <div style={{ marginTop: 8 }}>
+            
+            {/* Dry Run / Code Execution Section */}
+            {hasCodeViz && (
+              <>
+                <SectionButton
+                  icon="🔍"
+                  label="Show Dry Run & Execution"
+                  isOpen={showDryRun}
+                  onClick={() => handleSectionToggle(showDryRun, setShowDryRun)}
+                  color="#f59e0b"
+                />
+                {showDryRun && (
+                  <div style={{
+                    marginTop: 12,
+                    animation: "fadeIn 0.3s ease",
+                  }}>
+                    {/* Explanation header */}
+                    <div style={{
+                      padding: "12px 16px",
+                      background: "rgba(245,158,11,0.1)",
+                      border: "1px solid rgba(245,158,11,0.3)",
+                      borderRadius: "10px 10px 0 0",
+                      marginBottom: -1,
+                    }}>
+                      <div style={{
+                        fontFamily: "var(--f-display)",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#fbbf24",
+                        marginBottom: 6,
+                      }}>
+                        📋 Step-by-Step Code Execution
+                      </div>
+                      <div style={{
+                        fontSize: 12,
+                        color: "var(--t2)",
+                        lineHeight: 1.6,
+                      }}>
+                        Let's walk through this code line by line. Watch how variables change in memory, see the call stack in action, and observe the output as each line executes.
+                      </div>
+                    </div>
+                    <Visualization data={msg.visualization} />
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Math Visualization Section */}
+            {hasMathViz && (
+              <>
+                <SectionButton
+                  icon="∑"
+                  label="Show Step-by-Step Solution"
+                  isOpen={showDryRun}
+                  onClick={() => handleSectionToggle(showDryRun, setShowDryRun)}
+                  color="#8b5cf6"
+                />
+                {showDryRun && (
+                  <div style={{
+                    marginTop: 12,
+                    animation: "fadeIn 0.3s ease",
+                  }}>
+                    {/* Explanation header */}
+                    <div style={{
+                      padding: "12px 16px",
+                      background: "rgba(139,92,246,0.1)",
+                      border: "1px solid rgba(139,92,246,0.3)",
+                      borderRadius: "10px 10px 0 0",
+                      marginBottom: -1,
+                    }}>
+                      <div style={{
+                        fontFamily: "var(--f-display)",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#a78bfa",
+                        marginBottom: 6,
+                      }}>
+                        🧮 Mathematical Solution
+                      </div>
+                      <div style={{
+                        fontSize: 12,
+                        color: "var(--t2)",
+                        lineHeight: 1.6,
+                      }}>
+                        Follow along as we solve this problem step by step. Each step shows the mathematical operations and transformations clearly.
+                      </div>
+                    </div>
+                    <Visualization data={msg.visualization} />
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Flow Visualization Section */}
+            {hasFlowViz && (
+              <>
+                <SectionButton
+                  icon="🔀"
+                  label="Show Process Flow"
+                  isOpen={showDryRun}
+                  onClick={() => handleSectionToggle(showDryRun, setShowDryRun)}
+                  color="#06b6d4"
+                />
+                {showDryRun && (
+                  <div style={{
+                    marginTop: 12,
+                    animation: "fadeIn 0.3s ease",
+                  }}>
+                    {/* Explanation header */}
+                    <div style={{
+                      padding: "12px 16px",
+                      background: "rgba(6,182,212,0.1)",
+                      border: "1px solid rgba(6,182,212,0.3)",
+                      borderRadius: "10px 10px 0 0",
+                      marginBottom: -1,
+                    }}>
+                      <div style={{
+                        fontFamily: "var(--f-display)",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#22d3ee",
+                        marginBottom: 6,
+                      }}>
+                        🔄 Algorithm Flow
+                      </div>
+                      <div style={{
+                        fontSize: 12,
+                        color: "var(--t2)",
+                        lineHeight: 1.6,
+                      }}>
+                        This flowchart shows how the algorithm makes decisions and processes data. Follow the arrows to understand the logic flow.
+                      </div>
+                    </div>
+                    <Visualization data={msg.visualization} />
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Study Notes Visualization Section */}
+            {hasStudyNotes && (
+              <>
+                <SectionButton
+                  icon="📓"
+                  label="Show Detailed Study Notes"
+                  isOpen={showExamples}
+                  onClick={() => handleSectionToggle(showExamples, setShowExamples)}
+                  color="#10b981"
+                />
+                {showExamples && (
+                  <div style={{
+                    marginTop: 12,
+                    animation: "fadeIn 0.3s ease",
+                  }}>
+                    {/* Explanation header */}
+                    <div style={{
+                      padding: "12px 16px",
+                      background: "rgba(16,185,129,0.1)",
+                      border: "1px solid rgba(16,185,129,0.3)",
+                      borderRadius: "10px 10px 0 0",
+                      marginBottom: -1,
+                    }}>
+                      <div style={{
+                        fontFamily: "var(--f-display)",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#34d399",
+                        marginBottom: 6,
+                      }}>
+                        📚 Detailed Examples & Diagrams
+                      </div>
+                      <div style={{
+                        fontSize: 12,
+                        color: "var(--t2)",
+                        lineHeight: 1.6,
+                      }}>
+                        Here are comprehensive study notes with labeled diagrams, real-world examples, and key points to help you master this topic.
+                      </div>
+                    </div>
+                    <Visualization data={msg.visualization} />
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Concept Map Section */}
+            {hasConceptMap && (
+              <>
+                <SectionButton
+                  icon="🧠"
+                  label="Show Concept Map"
+                  isOpen={showConceptMap}
+                  onClick={() => handleSectionToggle(showConceptMap, setShowConceptMap)}
+                  color="#3b82f6"
+                />
+                {showConceptMap && (
+                  <div style={{
+                    marginTop: 12,
+                    animation: "fadeIn 0.3s ease",
+                  }}>
+                    {/* Explanation header */}
+                    <div style={{
+                      padding: "12px 16px",
+                      background: "rgba(59,130,246,0.1)",
+                      border: "1px solid rgba(59,130,246,0.3)",
+                      borderRadius: "10px 10px 0 0",
+                      marginBottom: -1,
+                    }}>
+                      <div style={{
+                        fontFamily: "var(--f-display)",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#60a5fa",
+                        marginBottom: 6,
+                      }}>
+                        🗺️ Visual Concept Relationships
+                      </div>
+                      <div style={{
+                        fontSize: 12,
+                        color: "var(--t2)",
+                        lineHeight: 1.6,
+                      }}>
+                        This concept map shows how different ideas connect. Follow the arrows to see relationships and understand the bigger picture.
+                      </div>
+                    </div>
+                    <Visualization data={msg.secondaryVisualization} />
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Quick Notes Section */}
+            {hasNotes && (
+              <>
+                <SectionButton
+                  icon="📝"
+                  label="Show Quick Notes"
+                  isOpen={showNotes}
+                  onClick={() => handleSectionToggle(showNotes, setShowNotes)}
+                  color="#8b5cf6"
+                />
+                {showNotes && (
+                  <div style={{
+                    marginTop: 12,
+                    animation: "fadeIn 0.3s ease",
+                  }}>
+                    {/* Explanation header */}
+                    <div style={{
+                      padding: "12px 16px",
+                      background: "rgba(139,92,246,0.1)",
+                      border: "1px solid rgba(139,92,246,0.3)",
+                      borderRadius: "10px 10px 0 0",
+                      marginBottom: -1,
+                    }}>
+                      <div style={{
+                        fontFamily: "var(--f-display)",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#a78bfa",
+                        marginBottom: 6,
+                      }}>
+                        ⚡ Quick Reference Notes
+                      </div>
+                      <div style={{
+                        fontSize: 12,
+                        color: "var(--t2)",
+                        lineHeight: 1.6,
+                      }}>
+                        Crisp, bite-sized notes for quick revision. Perfect for last-minute review or as a cheat sheet.
+                      </div>
+                    </div>
+                    <SummaryNotes notes={msg.notes} />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
 
         {/* Meta line */}
         <div style={{
           display: "flex", gap: 8, alignItems: "center",
-          marginTop: 4, paddingLeft: 4,
+          marginTop: 8, paddingLeft: 4,
           justifyContent: isUser ? "flex-end" : "flex-start",
         }}>
           <span style={{

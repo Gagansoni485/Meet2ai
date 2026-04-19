@@ -11,7 +11,7 @@ const { SYSTEM_PROMPT } = require("../utils/systemPrompt");
 
 // POST /api/chat
 router.post("/", async (req, res) => {
-  const { messages, language = "en" } = req.body;
+  const { messages, language = "en", studyMode = null } = req.body;
 
   if (!messages || !Array.isArray(messages) || messages.length === 0) {
     return res.status(400).json({ error: "messages array is required" });
@@ -38,7 +38,110 @@ router.post("/", async (req, res) => {
     return res.status(400).json({ error: "No valid messages found" });
   }
 
-  const systemPrompt = SYSTEM_PROMPT + `\n\nUser's preferred language: ${language === "hi" ? "Hindi" : "English"}`;
+  // ── Study Mode Validation ─────────────────────────────────────────
+  // Check if question matches the selected study mode
+  if (studyMode && cleanedMessages.length > 0) {
+    const lastUserMessage = cleanedMessages[cleanedMessages.length - 1];
+    if (lastUserMessage.role === "user") {
+      const question = lastUserMessage.content.toLowerCase();
+      
+      // Define keywords for each mode
+      const programmingKeywords = [
+        'code', 'function', 'algorithm', 'programming', 'debug', 'syntax', 
+        'variable', 'loop', 'array', 'class', 'method', 'recursion', 'api',
+        'javascript', 'python', 'java', 'c++', 'react', 'node', 'html', 'css',
+        'database', 'sql', 'git', 'compile', 'runtime', 'execute', 'dry run',
+        'quicksort', 'binary search', 'linked list', 'stack', 'queue', 'tree'
+      ];
+      
+      const mathKeywords = [
+        'solve', 'equation', 'calculate', 'integrate', 'derivative', 'limit',
+        'algebra', 'calculus', 'geometry', 'trigonometry', 'matrix', 'vector',
+        'theorem', 'proof', 'formula', 'quadratic', 'polynomial', 'logarithm',
+        'sine', 'cosine', 'tangent', 'differentiate', 'summation', 'factorial',
+        'probability', 'statistics', 'mean', 'median', 'standard deviation'
+      ];
+      
+      const theoryKeywords = [
+        'explain', 'what is', 'how does', 'why', 'concept', 'theory', 'principle',
+        'photosynthesis', 'physics', 'chemistry', 'biology', 'history', 'geography',
+        'tcp/ip', 'protocol', 'network', 'heart', 'brain', 'cell', 'atom',
+        'newton', 'einstein', 'gravity', 'energy', 'force', 'motion', 'evolution',
+        'ecosystem', 'climate', 'planet', 'solar system', 'universe'
+      ];
+      
+      // Count keyword matches for each category
+      const programmingScore = programmingKeywords.filter(kw => question.includes(kw)).length;
+      const mathScore = mathKeywords.filter(kw => question.includes(kw)).length;
+      const theoryScore = theoryKeywords.filter(kw => question.includes(kw)).length;
+      
+      console.log('[Study Mode Validation]', {
+        mode: studyMode,
+        scores: { programming: programmingScore, math: mathScore, theory: theoryScore },
+        question: question.substring(0, 100)
+      });
+      
+      // Determine if question is in wrong mode (threshold: 2+ keyword matches)
+      let wrongMode = false;
+      let suggestedMode = '';
+      let suggestedModeIcon = '';
+      
+      if (studyMode === 'programming') {
+        if (mathScore >= 2) {
+          wrongMode = true;
+          suggestedMode = 'Study Mathematics';
+          suggestedModeIcon = '📐';
+        } else if (theoryScore >= 2 && programmingScore < 2) {
+          wrongMode = true;
+          suggestedMode = 'Diving into Theory';
+          suggestedModeIcon = '📚';
+        }
+      } else if (studyMode === 'mathematics') {
+        if (programmingScore >= 2) {
+          wrongMode = true;
+          suggestedMode = 'Study Programming';
+          suggestedModeIcon = '💻';
+        } else if (theoryScore >= 2 && mathScore < 2) {
+          wrongMode = true;
+          suggestedMode = 'Diving into Theory';
+          suggestedModeIcon = '📚';
+        }
+      } else if (studyMode === 'theory') {
+        if (programmingScore >= 2) {
+          wrongMode = true;
+          suggestedMode = 'Study Programming';
+          suggestedModeIcon = '💻';
+        } else if (mathScore >= 2) {
+          wrongMode = true;
+          suggestedMode = 'Study Mathematics';
+          suggestedModeIcon = '📐';
+        }
+      }
+      
+      // If wrong mode detected, return redirect message immediately
+      if (wrongMode) {
+        console.log('[Study Mode] Redirecting to:', suggestedMode);
+        
+        const redirectMessage = language === 'hi' 
+          ? `अरे! यह एक ${suggestedMode === 'Study Programming' ? 'प्रोग्रामिंग' : suggestedMode === 'Study Mathematics' ? 'गणित' : 'सिद्धांत'} प्रश्न लगता है।\n\nबेहतर सीखने के अनुभव के लिए **${suggestedMode}** ${suggestedModeIcon} मोड पर स्विच करें।\n\nहेडर में ✕ बटन पर क्लिक करके मोड बदलें!`
+          : `Hey! This looks like a ${suggestedMode === 'Study Programming' ? 'programming' : suggestedMode === 'Study Mathematics' ? 'mathematics' : 'theory/concept'} question.\n\nFor the best learning experience, please switch to **${suggestedMode}** ${suggestedModeIcon} mode.\n\nClick the ✕ button in the header to change modes!`;
+        
+        return res.json({
+          success: true,
+          speech: redirectMessage.replace(/[#*]/g, ''),
+          display: redirectMessage,
+          visualization: null,
+          secondaryVisualization: null,
+          notes: [],
+          language,
+          model: 'study-mode-validator',
+        });
+      }
+    }
+  }
+
+  const systemPrompt = SYSTEM_PROMPT + `\n\nUser's preferred language: ${language === "hi" ? "Hindi" : "English"}` + 
+    (studyMode ? `\n\nCurrent Study Mode: ${studyMode}` : '');
 
   try {
     // Choose AI provider based on env variable
@@ -57,7 +160,26 @@ router.post("/", async (req, res) => {
     
     const rawText = response.content.trim();
     
-    console.log("[Raw Response Preview]", rawText.substring(0, 200));
+    console.log("[Raw Response Preview]", rawText.substring(0, 300));
+    
+    // 🚨 CRITICAL: Check if response starts with a visualization type instead of proper JSON
+    // This happens when AI returns {"type": "studynotes", ...} instead of {"speech": ..., "visualization": {...}}
+    if (rawText.startsWith('{"type":') || rawText.startsWith('{ "type":')) {
+      console.error("[CRITICAL ERROR] AI returned ONLY visualization object, not complete response!");
+      console.error("[Raw Response]", rawText.substring(0, 500));
+      
+      // Return error message to user
+      return res.json({
+        success: true,
+        speech: "I apologize, but I encountered a formatting issue. The AI model returned an incomplete response. Please try asking your question again, or consider switching to a different AI provider (Gemini is recommended for better reliability).",
+        display: "## Response Format Error\n\nThe AI model returned only a visualization object instead of a complete response.\n\n**Quick Fix:**\n1. Try asking your question again\n2. Or switch to Gemini AI in your `.env` file:\n   - Change `AI_PROVIDER=nvidia` to `AI_PROVIDER=gemini`\n   - Restart the backend server\n\n**Your question was:** " + (cleanedMessages[cleanedMessages.length - 1]?.content || ""),
+        visualization: null,
+        secondaryVisualization: null,
+        notes: [],
+        language,
+        model: response.model,
+      });
+    }
     
     // Remove any markdown code blocks if present
     let cleanText = rawText;
@@ -242,9 +364,17 @@ router.post("/", async (req, res) => {
       // Check if AI returned only a visualization object instead of complete response
       if (parsed && parsed.type && !parsed.speech) {
         console.log("[Error] AI returned only visualization object, not complete response");
-        return res.status(500).json({
-          error: "Incomplete AI response - missing required fields (speech, display)",
-          detail: "AI returned only a visualization object instead of complete response structure"
+        
+        // Create a minimal valid response structure
+        return res.json({
+          success: true,
+          speech: "I apologize, but I encountered an issue generating the complete response. Please try asking your question again, or try switching to a different AI provider in the .env file (AI_PROVIDER=gemini is recommended).",
+          display: "## Response Error\n\nI encountered an issue generating the complete response. This sometimes happens with certain AI models.\n\n**Quick Fix:**\n1. Try asking your question again\n2. Or switch to Gemini AI (more reliable): Change `AI_PROVIDER=nvidia` to `AI_PROVIDER=gemini` in your backend/.env file\n3. Restart the backend server\n\n**Your question was:** " + (cleanedMessages[cleanedMessages.length - 1]?.content || ""),
+          visualization: null,
+          secondaryVisualization: null,
+          notes: [],
+          language,
+          model: response.model,
         });
       }
       
@@ -265,6 +395,43 @@ router.post("/", async (req, res) => {
       hasVisualization: !!parsed.visualization,
       visualizationType: parsed.visualization?.type
     });
+
+    // Validate response structure and field lengths
+    const speechWordCount = parsed.speech ? parsed.speech.split(/\s+/).length : 0;
+    const displayWordCount = parsed.display ? parsed.display.split(/\s+/).length : 0;
+
+    console.log("[Validation]", {
+      speechWords: speechWordCount,
+      displayWords: displayWordCount,
+      hasVisualization: !!parsed.visualization,
+      hasSecondaryViz: !!parsed.secondaryVisualization,
+      hasNotes: !!parsed.notes
+    });
+
+    // Check for overly long speech field (should be 150-250 words max)
+    if (speechWordCount > 500) {
+      console.warn("[Warning] Speech field is too long:", speechWordCount, "words (should be 150-250)");
+      // Truncate to first 250 words
+      parsed.speech = parsed.speech.split(/\s+/).slice(0, 250).join(' ') + '...';
+    }
+
+    // Check for overly long display field (should be 300-400 words max)
+    if (displayWordCount > 600) {
+      console.warn("[Warning] Display field is too long:", displayWordCount, "words (should be 300-400)");
+      // Truncate to first 400 words
+      parsed.display = parsed.display.split(/\s+/).slice(0, 400).join(' ') + '\n\n*[Content truncated - see visualizations for details]*';
+    }
+
+    // Warn if missing required fields
+    if (!parsed.visualization) {
+      console.warn("[Warning] Missing visualization field");
+    }
+    if (!parsed.secondaryVisualization) {
+      console.warn("[Warning] Missing secondaryVisualization field");
+    }
+    if (!parsed.notes || parsed.notes.length === 0) {
+      console.warn("[Warning] Missing or empty notes field");
+    }
 
     return res.json({
       success: true,

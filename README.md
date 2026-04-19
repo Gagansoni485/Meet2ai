@@ -4,6 +4,13 @@ An AI-powered EdTech platform that provides comprehensive, interactive learning 
 
 ## Features
 
+### 🎨 Beautiful Landing Page
+- Modern, elegant design with warm amber/gold accents
+- Glass morphism effects and smooth animations
+- Capabilities showcase with interactive cards
+- Quick access to chat interface
+- Responsive and accessible
+
 ### 🎯 Comprehensive Teaching System
 - **Example-Focused Explanations**: Detailed, step-by-step explanations tied directly to code examples
 - **Conversational Tone**: Friendly, approachable teaching style
@@ -77,12 +84,15 @@ aria-bedrock/
 │   │   │       ├── ConceptMap.jsx
 │   │   │       ├── MathViz.jsx
 │   │   │       └── FlowViz.jsx
+│   │   ├── pages/
+│   │   │   ├── Landing.jsx  # Beautiful landing page
+│   │   │   └── Chat.jsx     # Chat interface
 │   │   ├── hooks/
 │   │   │   └── useVoice.js
 │   │   ├── styles/
+│   │   │   ├── theme.css    # Design system
 │   │   │   └── global.css
-│   │   ├── App.jsx
-│   │   └── main.jsx
+│   │   └── main.jsx         # Router setup
 │   └── index.html
 └── README.md
 ```
@@ -148,6 +158,11 @@ npm run dev
 ```
 
 4. Open browser to `http://localhost:5173`
+
+## Navigation
+
+- **Landing Page**: `http://localhost:5173/` - Beautiful home page with feature showcase
+- **Chat Interface**: `http://localhost:5173/chat` - Interactive learning chat
 
 ## Usage
 

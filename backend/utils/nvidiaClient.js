@@ -15,7 +15,7 @@ async function callNvidiaAPI(messages, systemPrompt, retryCount = 0) {
 
   // Format messages for NVIDIA API (OpenAI-compatible format)
   const formattedMessages = [
-    { role: "system", content: systemPrompt },
+    { role: "system", content: systemPrompt + "\n\n🚨 REMINDER: Your response must be PURE JSON ONLY. Start with { and end with }. No other text." },
     ...messages.map(m => ({
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content
@@ -28,17 +28,18 @@ async function callNvidiaAPI(messages, systemPrompt, retryCount = 0) {
       {
         model: modelId,
         messages: formattedMessages,
-        temperature: 0.7,
+        temperature: 0.5,  // Reduced for more consistent JSON output
         top_p: 0.9,
         max_tokens: 8192,  // Increased for comprehensive responses with visualizations
-        stream: false
+        stream: false,
+        response_format: { type: "json_object" }  // Request JSON format explicitly
       },
       {
         headers: {
           "Authorization": `Bearer ${apiKey}`,
           "Content-Type": "application/json"
         },
-        timeout: 90000  // Increased to 90 seconds
+        timeout: 120000  // Increased to 120 seconds (2 minutes)
       }
     );
 

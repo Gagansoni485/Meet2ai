@@ -1,25 +1,33 @@
 /* ════════════════════════════════════════════════════════════
-   ARIA Design System — Deep Navy × Electric Blue × Amber
+   ARIA Design System — Global CSS
+   Dark Blue × Black Theme — Fully Responsive
    ════════════════════════════════════════════════════════════ */
 
+/* ── Variables ─────────────────────────────────────────────── */
 :root {
-  /* Background layers */
-  --bg-0: #010b18;
-  --bg-1: #050f1f;
-  --bg-2: #091525;
-  --bg-3: #0d1c30;
-  --bg-4: #112339;
-  --bg-5: #162a44;
+  /* Dark Blue/Black Theme */
+  --bg-0: #000000;
+  --bg-1: #0a0e1a;
+  --bg-2: #0f1420;
+  --bg-3: #141b2d;
+  --bg-4: #1a2332;
+  --bg-5: #1f2937;
+
+  /* Blue Accents */
+  --blue-primary: #3b82f6;
+  --blue-light:   #60a5fa;
+  --blue-dark:    #1e40af;
+  --blue-glow:    rgba(59, 130, 246, 0.5);
 
   /* Borders */
-  --border-dim:    #1a2f4a;
-  --border-mid:    #1e3a5a;
-  --border-bright: #2a4f7a;
+  --border-dim:    rgba(59, 130, 246, 0.1);
+  --border-mid:    rgba(59, 130, 246, 0.2);
+  --border-bright: rgba(59, 130, 246, 0.4);
 
   /* Brand colours */
   --blue:   #3b82f6;
   --blue-l: #60a5fa;
-  --blue-d: #1d4ed8;
+  --blue-d: #1e40af;
   --violet: #8b5cf6;
   --cyan:   #06b6d4;
   --amber:  #f59e0b;
@@ -29,8 +37,8 @@
 
   /* Text */
   --t1: #e8f0fe;
-  --t2: #7fa8d4;
-  --t3: #3d6080;
+  --t2: #94a3b8;
+  --t3: #64748b;
 
   /* Fonts */
   --f-display: 'Outfit', sans-serif;
@@ -38,98 +46,692 @@
   --f-mono:    'JetBrains Mono', monospace;
   --f-hindi:   'Noto Sans Devanagari', sans-serif;
 
+  /* Border radii */
   --radius:    14px;
   --radius-sm: 8px;
   --radius-lg: 20px;
 
-  --shadow-blue: 0 0 40px rgba(59,130,246,0.12);
-  --shadow-deep: 0 8px 32px rgba(0,0,0,0.6);
+  /* Shadows */
+  --shadow-blue: 0 0 40px rgba(59, 130, 246, 0.3);
+  --shadow-deep: 0 8px 32px rgba(0, 0, 0, 0.8);
+
+  /* ── Fluid spacing ───────────────────────────────────── */
+  --space-xs: clamp(6px,  1.5vw, 10px);
+  --space-sm: clamp(10px, 2vw,   16px);
+  --space-md: clamp(16px, 3vw,   24px);
+  --space-lg: clamp(24px, 5vw,   48px);
+  --space-xl: clamp(40px, 7vw,   80px);
+
+  /* ── Fluid type scale ────────────────────────────────── */
+  --fs-xs:   clamp(10px, 1.2vw, 11px);
+  --fs-sm:   clamp(11px, 1.4vw, 13px);
+  --fs-base: clamp(13px, 1.6vw, 15px);
+  --fs-md:   clamp(15px, 2vw,   17px);
+  --fs-lg:   clamp(18px, 2.5vw, 22px);
+  --fs-xl:   clamp(22px, 3.5vw, 32px);
+  --fs-2xl:  clamp(28px, 4.5vw, 42px);
+  --fs-hero: clamp(32px, 6vw,   64px);
 }
 
-/* ── Reset ─────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+/* ── Reset ──────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+
+/* ── HTML ───────────────────────────────────────────────────── */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* allow vertical scroll, block horizontal */
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: auto;
+  scroll-behavior: smooth;
+  /* notched phone safe areas */
+  padding-left:  env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+
+/* ── Body ───────────────────────────────────────────────────── */
 body {
   background: var(--bg-0);
   color: var(--t1);
   font-family: var(--f-body);
   font-weight: 300;
+  font-size: var(--fs-base);
   line-height: 1.65;
-  height: 100vh;
+  /* FIX: min-height not height — never lock the page */
+  min-height: 100vh;
+  height: auto;
+  /* FIX: overflow-y must be auto, never hidden globally */
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  /* home bar clearance on iOS */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* App-shell mode — ONLY applied via JS when inside chat view.
+   Add/remove class="app-shell" on <body> as user navigates.   */
+body.app-shell {
+  height: 100dvh;
   overflow: hidden;
 }
-#root { height: 100vh; display: flex; flex-direction: column; }
 
-/* ── Scrollbar ─────────────────────────────────────────── */
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--blue); }
 
-/* ── Selection ─────────────────────────────────────────── */
-::selection { background: rgba(59,130,246,0.28); color: white; }
+/* ── Root ───────────────────────────────────────────────────── */
+#root {
+  /* FIX: min-height not height — lets selection page scroll */
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
 
-/* ── KaTeX tweaks ──────────────────────────────────────── */
-.katex { font-size: 1.1em !important; color: var(--t1) !important; }
-.katex-display { margin: 0.6em 0 !important; }
+body.app-shell #root {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+
+/* ── Headings — fluid, no overrides needed anywhere ─────────── */
+h1 { font-size: var(--fs-hero); line-height: 1.1; }
+h2 { font-size: var(--fs-2xl);  line-height: 1.2; }
+h3 { font-size: var(--fs-xl);   line-height: 1.3; }
+
+
+/* ── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar         { width: 6px; height: 6px; }
+::-webkit-scrollbar-track   { background: var(--bg-2); }
+::-webkit-scrollbar-thumb   { background: var(--blue-primary); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--blue-light); }
+
+
+/* ── Selection ──────────────────────────────────────────────── */
+::selection { background: var(--blue-glow); color: #fff; }
+
+
+/* ── KaTeX ──────────────────────────────────────────────────── */
+.katex               { font-size: 1.1em; color: var(--t1); }
+.katex-display       { margin: 0.6em 0; }
 .katex-display > .katex { overflow-x: auto; overflow-y: hidden; }
 
-/* ── Animations ────────────────────────────────────────── */
-@keyframes fadeUp   { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
-@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
-@keyframes scaleIn  { from{opacity:0;transform:scale(0.82)} to{opacity:1;transform:scale(1)} }
-@keyframes ripple   { 0%{transform:scale(0.85);opacity:0.7} 100%{transform:scale(2.4);opacity:0} }
-@keyframes pulseRing{ 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.07);opacity:1} }
-@keyframes soundBar { 0%,100%{transform:scaleY(0.25)} 50%{transform:scaleY(1)} }
-@keyframes spin     { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
-@keyframes nodeIn   { from{opacity:0;transform:scale(0.2) translateY(16px)} to{opacity:1;transform:scale(1) translateY(0)} }
-@keyframes drawEdge { from{stroke-dashoffset:400} to{stroke-dashoffset:0} }
-@keyframes stepIn   { from{opacity:0;transform:translateX(-12px)} to{opacity:1;transform:translateX(0)} }
-@keyframes shimmer  {
-  0%   { background-position: -200% center }
-  100% { background-position:  200% center }
-}
-@keyframes orbFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
 
-/* ── Utility classes ───────────────────────────────────── */
+/* ── SVG / media safety ─────────────────────────────────────── */
+svg, img, video { max-width: 100%; height: auto; display: block; }
+
+
+/* ── Code blocks ────────────────────────────────────────────── */
+pre, code {
+  font-family: var(--f-mono);
+  font-size: var(--fs-sm);
+}
+pre {
+  overflow-x: auto;
+  white-space: pre;
+  word-wrap: normal;
+  padding: clamp(12px, 2vw, 20px);
+  border-radius: var(--radius-sm);
+}
+code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   ANIMATIONS
+   ════════════════════════════════════════════════════════════ */
+@keyframes fadeUp        { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn        { from{opacity:0} to{opacity:1} }
+@keyframes scaleIn       { from{opacity:0;transform:scale(0.82)} to{opacity:1;transform:scale(1)} }
+@keyframes ripple        { 0%{transform:scale(0.85);opacity:0.7} 100%{transform:scale(2.4);opacity:0} }
+@keyframes pulseRing     { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.07);opacity:1} }
+@keyframes soundBar      { 0%,100%{transform:scaleY(0.25)} 50%{transform:scaleY(1)} }
+@keyframes spin          { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+@keyframes nodeIn        { from{opacity:0;transform:scale(0.2) translateY(16px)} to{opacity:1;transform:scale(1) translateY(0)} }
+@keyframes drawEdge      { from{stroke-dashoffset:400} to{stroke-dashoffset:0} }
+@keyframes stepIn        { from{opacity:0;transform:translateX(-12px)} to{opacity:1;transform:translateX(0)} }
+@keyframes shimmer       { 0%{background-position:-200% center} 100%{background-position:200% center} }
+@keyframes orbFloat      { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+@keyframes slideIn       { from{opacity:0;transform:translateX(-20px)} to{opacity:1;transform:translateX(0)} }
+@keyframes slideInLeft   { from{opacity:0;transform:translateX(-30px)} to{opacity:1;transform:translateX(0)} }
+@keyframes glow          { 0%,100%{box-shadow:0 0 20px var(--blue-glow)} 50%{box-shadow:0 0 40px var(--blue-glow)} }
+@keyframes flowPulse     { 0%,100%{opacity:0.6;stroke-width:3} 50%{opacity:1;stroke-width:5} }
+@keyframes signalPulse   { 0%{transform:translateX(-50px);opacity:0} 50%{opacity:1} 100%{transform:translateX(50px);opacity:0} }
+@keyframes pulse         { 0%,100%{transform:scale(1);opacity:0.8} 50%{transform:scale(1.1);opacity:1} }
+@keyframes gradientShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+@keyframes float         { 0%,100%{transform:translateY(0px)} 50%{transform:translateY(-10px)} }
+@keyframes pulseGlow     { 0%,100%{box-shadow:0 0 20px rgba(59,130,246,0.3)} 50%{box-shadow:0 0 40px rgba(59,130,246,0.6)} }
+@keyframes buttonGlow    { 0%,100%{box-shadow:0 0 10px rgba(59,130,246,0.2)} 50%{box-shadow:0 0 20px rgba(59,130,246,0.4)} }
+@keyframes expandSection {
+  from { opacity:0; max-height:0; transform:translateY(-10px) }
+  to   { opacity:1; max-height:5000px; transform:translateY(0) }
+}
+@keyframes collapseSection {
+  from { opacity:1; max-height:5000px; transform:translateY(0) }
+  to   { opacity:0; max-height:0; transform:translateY(-10px) }
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   UTILITIES
+   ════════════════════════════════════════════════════════════ */
+
+/* Glass card */
 .glass {
-  background: rgba(13,28,48,0.7);
+  background: rgba(10, 14, 26, 0.8);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-dim);
 }
+
+/* Base card */
 .card {
   background: var(--bg-3);
   border: 1px solid var(--border-dim);
   border-radius: var(--radius);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
+.card:hover {
+  border-color: var(--border-bright);
+  box-shadow: var(--shadow-blue);
+  transform: translateY(-2px);
+}
+
+/* Glow button base */
 .glow-btn {
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
 }
 .glow-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(59,130,246,0.35);
+  box-shadow: 0 6px 24px rgba(59, 130, 246, 0.5);
 }
-.mono { font-family: var(--f-mono); }
+
+/* Font helpers */
+.mono  { font-family: var(--f-mono); }
 .hindi { font-family: var(--f-hindi); }
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 32px);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   BUTTONS
+   ════════════════════════════════════════════════════════════ */
+.btn-primary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: clamp(10px, 1.5vw, 13px) clamp(16px, 2.5vw, 26px);
+  font-family: var(--f-display);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  border: none;
+}
+
+.btn-primary {
+  background: var(--blue-primary);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--blue-light);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(59, 130, 246, 0.5);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--t1);
+  border: 1px solid var(--border-mid);
+}
+.btn-ghost:hover {
+  border-color: var(--blue-primary);
+  color: var(--blue-light);
+  background: rgba(59, 130, 246, 0.08);
+  transform: translateY(-1px);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   PILL
+   ════════════════════════════════════════════════════════════ */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-family: var(--f-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   STUDY MODE CARDS
+   ════════════════════════════════════════════════════════════ */
+
+/* Selection page — must scroll freely on all devices */
+.study-selection-page {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 32px);
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
+}
+
+/* Card grid: 3-col → 2-col → 1-col */
+.study-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 3vw, 24px);
+  width: 100%;
+}
+
+/* Individual card */
+.study-mode-card {
+  position: relative;
+  overflow: hidden;
+  height: auto;       /* never fixed — content must breathe */
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.study-mode-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+  transition: left 0.5s;
+  pointer-events: none;
+}
+.study-mode-card:hover::before { left: 100%; }
+
+.study-mode-card.active {
+  border-color: var(--blue-primary);
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+  transform: scale(1.02);
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   APP SHELL LAYOUT
+   Used in chat mode only (body.app-shell)
+   ════════════════════════════════════════════════════════════ */
+
+/* Header bar */
+.app-header {
+  flex-shrink: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 clamp(12px, 3vw, 24px);
+  gap: clamp(8px, 2vw, 16px);
+  border-bottom: 1px solid var(--border-dim);
+  overflow: hidden;        /* clip badge overflow */
+}
+
+/* Main content area */
+.app-main {
+  flex: 1;
+  display: flex;
+  min-height: 0;           /* critical — lets flex children scroll */
+  overflow: hidden;
+}
+
+/* Messages scroll container */
+.app-messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: clamp(12px, 3vw, 24px);
+}
+
+/* Input bar — pinned to bottom */
+.app-input-area {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(8px, 2vw, 12px);
+  padding: clamp(10px, 2vw, 16px);
+  padding-bottom: max(clamp(10px, 2vw, 16px), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-dim);
+  overflow: visible;       /* let textarea grow upward */
+}
+
+/* Sidebar */
+aside {
+  width: 260px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transition: transform 0.3s ease, width 0.3s ease;
+}
+
+/* Sidebar overlay (mobile) */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 199;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.sidebar-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   TEXTAREA / INPUT
+   ════════════════════════════════════════════════════════════ */
+textarea {
+  overflow-y: auto;           /* FIX: allows internal scroll when text overflows */
+  overflow-x: hidden;
+  resize: none;
+  min-height: 48px;
+  max-height: 160px;          /* grows ~5 lines then scrolls */
+  height: auto;
+  width: 100%;
+  line-height: 1.5;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  -webkit-overflow-scrolling: touch;
+  font-size: max(16px, 1rem); /* FIX: prevents iOS zoom-on-focus */
+  font-family: var(--f-body);
+  background: var(--bg-2);
+  color: var(--t1);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+textarea:focus {
+  border-color: var(--blue-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+textarea::placeholder { color: var(--t3); }
+
+
+/* ════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   One clean cascade — large → small, no duplicates
+   ════════════════════════════════════════════════════════════ */
+
+/* ── Tablet landscape ≤ 1024px ──────────────────────────── */
+@media (max-width: 1024px) {
+  .study-mode-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  aside { width: 220px; }
+
+  .app-header { height: 58px; }
+
+  .btn-primary,
+  .btn-ghost {
+    padding: 10px 20px;
+    font-size: 12px;
+  }
+}
+
+/* ── Tablet portrait ≤ 768px ────────────────────────────── */
+@media (max-width: 768px) {
+
+  /* Sidebar becomes an off-canvas drawer */
+  .sidebar-overlay { display: block; }
+
+  aside {
+    position: fixed;
+    top: 56px;
+    right: 0;
+    width: min(85vw, 320px);
+    height: calc(100dvh - 56px);
+    z-index: 200;
+    transform: translateX(100%);
+  }
+  aside.sidebar-open { transform: translateX(0); }
+
+  .app-header {
+    height: 56px;
+    padding: 0 12px;
+  }
+
+  /* Cards stack to single column */
+  .study-mode-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* No scale hover on touch — causes overflow */
+  .study-mode-card { transform: none; }
+  .study-mode-card.active { transform: none; }
+  .study-mode-card:hover { transform: none; }
+
+  /* Buttons: touch-friendly size */
+  .btn-primary,
+  .btn-ghost,
+  .glow-btn {
+    min-height: 44px;
+    font-size: 12px;
+    padding: 10px 18px;
+    white-space: normal;  /* allow wrap on narrow screens */
+  }
+
+  .pill {
+    font-size: 10px;
+    padding: 3px 10px;
+  }
+
+  /* Textarea mobile */
+  textarea {
+    font-size: 16px;  /* hard floor — no iOS zoom */
+    min-height: 48px;
+    max-height: 120px;
+    padding: 12px 16px;
+    border-radius: 24px;
+  }
+}
+
+/* ── Mobile ≤ 480px ─────────────────────────────────────── */
+@media (max-width: 480px) {
+  .study-selection-page {
+    padding: 20px 14px 60px;
+  }
+
+  .study-mode-grid { gap: 14px; }
+
+  .study-mode-card {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .btn-primary,
+  .btn-ghost {
+    font-size: 11px;
+    padding: 10px 16px;
+  }
+
+  .pill {
+    font-size: 9px;
+    padding: 3px 8px;
+  }
+
+  textarea {
+    min-height: 44px;
+    max-height: 100px;
+    padding: 10px 14px;
+  }
+}
+
+/* ── Tiny phones ≤ 360px ────────────────────────────────── */
+@media (max-width: 360px) {
+  :root {
+    --radius:    10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+  }
+
+  .app-header { height: 50px; padding: 0 8px; }
+
+  .btn-primary,
+  .btn-ghost {
+    width: 100%;
+    font-size: 11px;
+    padding: 12px 14px;
+  }
+}
+
+/* ── Landscape short screens ────────────────────────────── */
+@media (max-height: 500px) and (orientation: landscape) {
+  .app-header { height: 48px; }
+
+  .app-messages  { padding: 8px 12px; }
+  .app-input-area { padding: 8px 12px; }
+
+  aside {
+    top: 48px;
+    height: calc(100dvh - 48px);
+  }
+
+  textarea {
+    min-height: 40px;
+    max-height: 80px;
+  }
+}
+
+/* ── High-DPI ────────────────────────────────────────────── */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ── Reduced motion ─────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── High contrast ──────────────────────────────────────── */
+@media (prefers-contrast: high) {
+  :root {
+    --border-dim:    rgba(59, 130, 246, 0.3);
+    --border-mid:    rgba(59, 130, 246, 0.5);
+    --border-bright: rgba(59, 130, 246, 0.8);
+    --t2: #c0cfe8;
+    --t3: #8fa3c0;
+  }
+  .btn-ghost { border-color: rgba(255, 255, 255, 0.4); }
+}
+
+/* ── Print ──────────────────────────────────────────────── */
+@media print {
+  .app-header,
+  aside,
+  .app-input-area,
+  .glow-btn,
+  button { display: none; }
+  body { background: #fff; color: #000; }
+}
 
 
 /* ═══════════════════════════════════════════════════════════════════
-   ANIMATED VISUALIZATION ANIMATIONS
+   TEXTAREA FIXES - Hide scrollbar & center placeholder
    ═══════════════════════════════════════════════════════════════════ */
 
-@keyframes flowPulse {
-  0%, 100% { opacity: 0.6; stroke-width: 3; }
-  50% { opacity: 1; stroke-width: 5; }
+/* Hide scrollbar in textarea */
+textarea {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
 }
 
-@keyframes signalPulse {
-  0% { transform: translateX(-50px); opacity: 0; }
-  50% { opacity: 1; }
-  100% { transform: translateX(50px); opacity: 0; }
+textarea::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
-@keyframes pulse {
-  0%, 100% { transform: scale(1); opacity: 0.8; }
-  50% { transform: scale(1.1); opacity: 1; }
+/* Center placeholder, left-align when typing */
+textarea::placeholder {
+  text-align: center;
+}
+
+textarea:focus::placeholder {
+  text-align: left;
+}
+
+/* When textarea has content, align left */
+textarea:not(:placeholder-shown) {
+  text-align: left;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   STUDY NOTES MOBILE RESPONSIVENESS
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media screen and (max-width: 768px) {
+  /* Study notes container */
+  [style*="background: #f5f3ed"] {
+    padding: 16px !important;
+  }
+
+  /* Study notes images */
+  [style*="background: #f5f3ed"] img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* Study notes sections */
+  [style*="background: #f5f3ed"] h2,
+  [style*="background: #f5f3ed"] h3 {
+    font-size: clamp(16px, 4vw, 24px) !important;
+    word-wrap: break-word !important;
+  }
+
+  /* Study notes text */
+  [style*="background: #f5f3ed"] div[style*="fontSize"] {
+    font-size: clamp(14px, 3vw, 16px) !important;
+  }
 }
